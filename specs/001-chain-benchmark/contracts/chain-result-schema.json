@@ -1,0 +1,264 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/flecoqui_microsoft/ai-generated-udp-streamer/schemas/chain-benchmark-result.json",
+  "title": "Chain Benchmark Result",
+  "description": "Aggregated benchmark results for multi-language UDP routing chain test in AKS",
+  "type": "object",
+  "required": [
+    "test_suite",
+    "chain_duration_ms",
+    "router_duration_ms",
+    "receiver_duration_ms",
+    "target_bitrate_bps",
+    "router_sequence",
+    "timestamp",
+    "data_integrity",
+    "sender",
+    "routers",
+    "receiver",
+    "summary"
+  ],
+  "properties": {
+    "test_suite": {
+      "type": "string",
+      "const": "aks-chain-benchmark",
+      "description": "Identifies this as a chain benchmark result"
+    },
+    "chain_duration_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "description": "Sender runtime in milliseconds"
+    },
+    "router_duration_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "description": "Router runtime in milliseconds"
+    },
+    "receiver_duration_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "description": "Receiver runtime in milliseconds"
+    },
+    "target_bitrate_bps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Target transmission bitrate in bits per second"
+    },
+    "router_sequence": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "enum": ["c", "go", "rust", "java", "dotnet", "python"]
+      },
+      "description": "Ordered list of router languages in chain"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Test completion timestamp in ISO 8601 format"
+    },
+    "data_integrity": {
+      "type": "object",
+      "required": ["expected_checksum", "actual_checksum", "status", "packet_loss_percent"],
+      "properties": {
+        "expected_checksum": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA256 checksum of original test payload"
+        },
+        "actual_checksum": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA256 checksum of received data"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Data integrity check result"
+        },
+        "packet_loss_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of packets lost in transmission"
+        }
+      }
+    },
+    "sender": {
+      "type": "object",
+      "required": ["bytes_sent", "files_sent", "elapsed_ms", "bitrate_bps", "memory_mb", "cpu_percent"],
+      "properties": {
+        "bytes_sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total bytes transmitted"
+        },
+        "files_sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of times payload file was sent"
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Actual sender runtime in milliseconds"
+        },
+        "bitrate_bps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Achieved send bitrate in bits per second"
+        },
+        "memory_mb": {
+          "$ref": "#/definitions/resource_stats",
+          "description": "Memory usage statistics in megabytes"
+        },
+        "cpu_percent": {
+          "$ref": "#/definitions/resource_stats",
+          "description": "CPU usage statistics as percentage"
+        }
+      }
+    },
+    "routers": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["language", "position", "bytes_received", "bytes_forwarded", "packets_forwarded", "elapsed_ms", "memory_mb", "cpu_percent"],
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": ["c", "go", "rust", "java", "dotnet", "python"],
+            "description": "Router implementation language"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Router position in chain (0=first, 5=last)"
+          },
+          "bytes_received": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total bytes received on input socket"
+          },
+          "bytes_forwarded": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total bytes forwarded to output socket"
+          },
+          "packets_forwarded": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total UDP packets forwarded"
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Actual router runtime in milliseconds"
+          },
+          "memory_mb": {
+            "$ref": "#/definitions/resource_stats",
+            "description": "Memory usage statistics in megabytes"
+          },
+          "cpu_percent": {
+            "$ref": "#/definitions/resource_stats",
+            "description": "CPU usage statistics as percentage"
+          }
+        }
+      },
+      "description": "Per-router performance metrics in chain order"
+    },
+    "receiver": {
+      "type": "object",
+      "required": ["bytes_received", "files_received", "elapsed_ms", "bitrate_bps", "memory_mb", "cpu_percent"],
+      "properties": {
+        "bytes_received": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total bytes received"
+        },
+        "files_received": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of times payload file was received (approx)"
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Actual receiver runtime in milliseconds"
+        },
+        "bitrate_bps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Achieved receive bitrate in bits per second"
+        },
+        "memory_mb": {
+          "$ref": "#/definitions/resource_stats",
+          "description": "Memory usage statistics in megabytes"
+        },
+        "cpu_percent": {
+          "$ref": "#/definitions/resource_stats",
+          "description": "CPU usage statistics as percentage"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total_throughput_bps", "end_to_end_latency_ms", "total_packets_sent", "total_packets_received", "chain_efficiency_percent"],
+      "properties": {
+        "total_throughput_bps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "End-to-end throughput in bits per second"
+        },
+        "end_to_end_latency_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time difference between sender start and receiver completion"
+        },
+        "total_packets_sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total packets sent by sender"
+        },
+        "total_packets_received": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total packets received by receiver"
+        },
+        "chain_efficiency_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of sent data successfully received"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "resource_stats": {
+      "type": "object",
+      "required": ["min", "max", "avg"],
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum value observed"
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Maximum value observed"
+        },
+        "avg": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average value across all samples"
+        }
+      }
+    }
+  }
+}

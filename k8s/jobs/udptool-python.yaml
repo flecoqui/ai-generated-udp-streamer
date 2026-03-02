@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: udptool-python-
+  namespace: __NAMESPACE__
+  labels:
+    app: udptool
+    language: python
+spec:
+  ttlSecondsAfterFinished: 180
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: udptool
+        language: python
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: udptool
+          image: __IMAGE__
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BENCHMARK_MODE
+              value: "__MODE__"
+          volumeMounts:
+            - name: benchmark-scripts
+              mountPath: /benchmark
+              readOnly: true
+          command:
+            - /benchmark/runner.sh
+      volumes:
+        - name: benchmark-scripts
+          configMap:
+            name: udptool-benchmark-scripts
+            defaultMode: 0755

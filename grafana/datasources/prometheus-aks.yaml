@@ -1,0 +1,25 @@
+# Prometheus datasource configuration for AKS metrics-server
+# Deploy this to Grafana datasources directory or import via UI
+#
+# Prerequisites:
+#   - Grafana installed in AKS cluster (kubectl get svc -n grafana)
+#   - metrics-server running (kubectl get deployment metrics-server -n kube-system)
+#   - Prometheus adapter installed to expose metrics-server data
+#
+# Installation:
+#   kubectl create configmap -n grafana grafana-datasources --from-file=prometheus-aks.yaml
+#   Or manually import via Grafana UI: Configuration > Data Sources > Add data source
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus (AKS metrics-server)
+    type: prometheus
+    access: proxy
+    url: http://prometheus-server.monitoring.svc.cluster.local:80
+    isDefault: true
+    editable: true
+    jsonData:
+      timeInterval: "1s"
+      httpMethod: GET
+      queryTimeout: "60s"
